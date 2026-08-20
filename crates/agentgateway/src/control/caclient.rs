@@ -167,7 +167,14 @@ impl WorkloadCertificate {
 				self.private_key.clone_key(),
 			)?;
 		cc.key_log = transport::tls::key_log();
-		cc.alpn_protocols = vec![b"istio".into()];
+		// Offer the mesh ALPN plus standard HTTP ALPNs so legacy Istio mTLS peers can
+		// preserve in-mesh identity signaling (`istio`) and still negotiate application
+		// protocol (`h2`/`http/1.1`) with HTTP listeners.
+		cc.alpn_protocols = vec![
+			transport::tls::ALPN_ISTIO.into(),
+			transport::tls::ALPN_H2.into(),
+			transport::tls::ALPN_HTTP11.into(),
+		];
 		cc.resumption = Resumption::disabled();
 		// cc.enable_sni = false;
 		Ok(VersionedBackendTLS {
@@ -189,7 +196,7 @@ impl WorkloadCertificate {
 				self.private_key.clone_key(),
 			)?;
 		cc.key_log = transport::tls::key_log();
-		cc.alpn_protocols = vec![b"h2".into()];
+		cc.alpn_protocols = vec![transport::tls::ALPN_H2.into()];
 		cc.resumption = Resumption::disabled();
 		cc.enable_sni = false;
 		Ok(VersionedBackendTLS {
@@ -198,7 +205,7 @@ impl WorkloadCertificate {
 		})
 	}
 	pub fn hbone_termination(&self) -> Result<ServerConfig, Error> {
-		self.server_config(vec![b"h2".into()], true)
+		self.server_config(vec![transport::tls::ALPN_H2.into()], true)
 	}
 
 	pub fn server_config(

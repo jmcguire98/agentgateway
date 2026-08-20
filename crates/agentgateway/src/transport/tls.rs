@@ -25,6 +25,12 @@ use crate::types::discovery::Identity;
 pub static ALL_TLS_VERSIONS: &[&rustls::SupportedProtocolVersion] =
 	&[&rustls::version::TLS12, &rustls::version::TLS13];
 
+/// ALPN protocol IDs. `h2`/`http/1.1` are the IANA names; `istio` is the mesh ALPN
+/// that ztunnel and Istio sidecars select for legacy mTLS.
+pub const ALPN_H2: &[u8] = b"h2";
+pub const ALPN_HTTP11: &[u8] = b"http/1.1";
+pub const ALPN_ISTIO: &[u8] = b"istio";
+
 /// All currently supported cipher suites.
 #[cfg(feature = "crypto-aws-lc")]
 pub static ALL_CIPHER_SUITES: &[SupportedCipherSuite] = &[
